@@ -30,12 +30,13 @@ _db_initialized = False
 @app.before_request
 def ensure_db_initialized():
     global _db_initialized
-    if not _db_initialized:
-        try:
-            init_db()
-            _db_initialized = True
-        except Exception:
-            app.logger.exception("Database initialization check failed.")
+    if _db_initialized or request.endpoint == "static":
+        return
+    try:
+        init_db()
+        _db_initialized = True
+    except Exception:
+        app.logger.exception("Database initialization check failed.")
 
 
 @app.errorhandler(MySQLError)

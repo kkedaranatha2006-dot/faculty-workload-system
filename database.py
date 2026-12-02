@@ -1,6 +1,7 @@
 import os
 import re
 import sqlite3
+import time
 
 try:
     import mysql.connector
@@ -27,18 +28,18 @@ def use_mysql():
             or os.environ.get("USE_MYSQL") == "1"
         )
     )
+__cached_mysql_conn = None
 
 
 def get_mysql_config():
     return {
-        "host": os.environ.get("MYSQLHOST", "localhost"),
-        "user": os.environ.get("MYSQLUSER", "root"),
-        "password": os.environ.get("MYSQLPASSWORD", ""),
-        "database": os.environ.get("MYSQLDATABASE", "faculty_workload_db"),
-        "port": int(os.environ.get("MYSQLPORT", "3306")),
+        "host": os.environ.get("MYSQLHOST", "localhost").strip(),
+        "user": os.environ.get("MYSQLUSER", "root").strip(),
+        "password": os.environ.get("MYSQLPASSWORD", "").strip(),
+        "database": os.environ.get("MYSQLDATABASE", "faculty_workload_db").strip(),
+        "port": int(os.environ.get("MYSQLPORT", "3306").strip()),
         "connection_timeout": 15,
     }
-
 
 class SQLiteCursorWrapper:
     def __init__(self, cursor, dictionary=False):
@@ -151,14 +152,45 @@ class SQLiteConnWrapper:
         self._conn.close()
 
 
+class PooledMySQLConn:
+    def __init__(self, conn):
+        self._conn = conn
+
+    def cursor(self, dictionary=False):
+        return self._conn.cursor(dictionary=dictionary)
+
+    def commit(self):
+        self._conn.commit()
+
+    def rollback(self):
+        self._conn.rollback()
+
+    def close(self):
+        try:
+            if self._conn.in_transaction:
+                self._conn.rollback()
+        except Exception:
+            pass
+
+
 def get_db():
+    global _cached_mysql_conn
     if use_mysql():
-        return mysql.connector.connect(**get_mysql_config())
+        for attempt in range(3):
+            try:
+                if _cached_mysql_conn is not None and _cached_mysql_conn.is_connected():
+                    return PooledMySQLConn(_cached_mysql_conn)
+                _cached_mysql_conn = mysql.connector.connect(**get_mysql_config())
+                return PooledMySQLConn(_cached_mysql_conn)
+            except MySQLError:
+                _cached_mysql_conn = None
+                if attempt == 2:
+                    raise
+                time.sleep(1.5)
     conn = sqlite3.connect(SQLITE_PATH)
     conn.row_factory = sqlite3.Row
     conn.execute("PRAGMA foreign_keys = ON")
     return SQLiteConnWrapper(conn)
-
 
 def _init_sqlite():
     conn = get_db()
