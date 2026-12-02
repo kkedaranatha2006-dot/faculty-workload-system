@@ -28,7 +28,7 @@ def use_mysql():
             or os.environ.get("USE_MYSQL") == "1"
         )
     )
-__cached_mysql_conn = None
+_cached_mysql_conn = None
 
 
 def get_mysql_config():
