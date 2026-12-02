@@ -36,6 +36,7 @@ def get_mysql_config():
         "password": os.environ.get("MYSQLPASSWORD", ""),
         "database": os.environ.get("MYSQLDATABASE", "faculty_workload_db"),
         "port": int(os.environ.get("MYSQLPORT", "3306")),
+        "connection_timeout": 15,
     }
 
 
