@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+
+{% block public_content %}
+
+<div class="login-page">
+
+    <div class="login-card">
+
+        <div class="login-logo">🎓</div>
+
+        <h1>HOD Registration</h1>
+
+        <p class="muted">
+            Create an HOD account to manage faculty and workloads.
+        </p>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="flash {{ category }}">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <form method="POST" class="form-stack">
+
+            <label for="email">Registered Gmail address</label>
+
+            <input
+                id="email"
+                type="email"
+                name="email"
+                placeholder="name@gmail.com"
+                maxlength="254"
+                autocomplete="email"
+                required
+            >
+
+            <label>Create Password</label>
+
+            <input
+                type="password"
+                name="password"
+                placeholder="Create password"
+                minlength="8"
+                required
+            >
+
+            <label>Confirm Password</label>
+
+            <input
+                type="password"
+                name="confirm_password"
+                placeholder="Re-enter password"
+                minlength="8"
+                required
+            >
+
+            <button class="btn primary full" type="submit">
+                Register HOD
+            </button>
+
+        </form>
+
+        <p style="text-align:center;margin-top:18px">
+
+            <a href="{{ url_for('login') }}">
+                Back to Login
+            </a>
+
+        </p>
+
+    </div>
+
+</div>
+
+{% endblock %}

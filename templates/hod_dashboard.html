@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="home-hero"><div><p class="eyebrow">HOD PORTAL</p><h1>Home Page</h1><p>Manage faculty, workload, timetable, classes and department duties from one place.</p></div><div class="branding-panel"><label>College name<input id="collegeNameInput" placeholder="Enter college name"></label><label>College logo<input id="logoInput" type="file" accept="image/*"></label><button class="btn primary" type="button" onclick="saveBranding()">Save College Branding</button></div></div>
+<div class="horizontal-menu">
+<details class="home-dropdown"><summary>📚 Workload</summary><div class="dropdown-content"><strong>Workload overview</strong><p>{{ workload_count }} assignments · {{ total_hours }} total weekly hours</p><a class="btn primary" href="{{ url_for('workload') }}">Assign / View Workload</a></div></details>
+<details class="home-dropdown"><summary>🗓️ Timetable</summary><div class="dropdown-content"><strong>Timetable</strong><p>Add and view weekly faculty class schedules.</p><a class="btn primary" href="{{ url_for('timetable') }}">Manage Timetable</a></div></details>
+<details class="home-dropdown"><summary>🎓 Classes</summary><div class="dropdown-content"><strong>Classes and subjects</strong><p>Assignments are managed through workload allocation.</p><a class="btn primary" href="{{ url_for('workload') }}">View Classes / Subjects</a></div></details>
+<details class="home-dropdown"><summary>🏢 Department Duties</summary><div class="dropdown-content"><strong>Department responsibilities</strong><p>Assign and review additional faculty duties.</p><a class="btn primary" href="{{ url_for('duties') }}">Manage Duties</a></div></details>
+</div>
+<div class="page-heading"><div><h2>Welcome, Head of Department</h2><p>Department overview and faculty workload status.</p></div></div>
+<div class="stats-grid"><div class="stat-card"><div class="stat-icon blue">👩‍🏫</div><div class="stat-number">{{ faculty_count }}</div><div class="stat-label">Total Faculty</div></div><div class="stat-card"><div class="stat-icon purple">📚</div><div class="stat-number">{{ workload_count }}</div><div class="stat-label">Workload Assignments</div></div><div class="stat-card"><div class="stat-icon green">⏱️</div><div class="stat-number">{{ total_hours }}</div><div class="stat-label">Total Weekly Hours</div></div></div>
+{% endblock %}

@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block public_content %}
+<div class="login-page">
+  <div class="login-card">
+    <section class="login-form-panel">
+      <h1>RYMEC ENGINEERING COLLEGE</h1>
+      <p class="login-subtitle">Web-based Faculty Workload Management</p>
+
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+          {% for category, message in messages %}
+            <div class="flash {{ category }}">{{ message }}</div>
+          {% endfor %}
+        {% endif %}
+      {% endwith %}
+
+      <form method="POST" class="form-stack login-form">
+        <div class="login-role-tabs" role="group" aria-label="Choose login type">
+          <input id="login-hod" type="radio" name="role" value="HOD" checked required>
+          <label for="login-hod">HOD Login</label>
+          <input id="login-faculty" type="radio" name="role" value="Faculty">
+          <label for="login-faculty">Faculty Login</label>
+        </div>
+        <div class="login-field">
+          <label id="login-identifier-label" for="username">Gmail address</label>
+          <input id="username" name="username" placeholder="Enter your Gmail address" autocomplete="username" required>
+        </div>
+        <div class="login-field">
+          <label for="password">Password</label>
+          <input id="password" name="password" type="password" placeholder="Enter your password" autocomplete="current-password" required>
+        </div>
+        <button class="btn primary full login-submit" type="submit">Login</button>
+      </form>
+
+      <div class="login-register-link">
+        <a href="{{ url_for('forgot_password') }}">Forgot HOD password?</a>
+      </div>
+      <div class="login-register-link">
+        New HOD? <a href="{{ url_for('hod_register') }}">Create an HOD account</a>
+      </div>
+    </section>
+  </div>
+</div>
+{% endblock %}

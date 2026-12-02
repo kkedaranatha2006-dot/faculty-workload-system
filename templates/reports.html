@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-heading"><div><h1>Workload Reports</h1><p>Summary of teaching assignments by faculty.</p></div><button class="btn secondary" onclick="window.print()">Print Report</button></div>
+<div class="panel">
+<div class="table-wrap"><table><thead><tr><th>Faculty</th><th>Department</th><th>Designation</th><th>Subjects</th><th>Total Hours/Week</th><th>Workload Level</th></tr></thead>
+<tbody>{% for r in rows %}<tr><td>{{ r.name }}</td><td>{{ r.department }}</td><td>{{ r.designation }}</td><td>{{ r.subject_count }}</td><td>{{ r.total_hours }}</td><td><span class="status {% if r.total_hours > 20 %}high{% elif r.total_hours == 0 %}low{% else %}normal{% endif %}">{% if r.total_hours > 20 %}High{% elif r.total_hours == 0 %}None{% else %}Assigned{% endif %}</span></td></tr>{% else %}<tr><td colspan="6" class="empty">No report data.</td></tr>{% endfor %}</tbody></table></div>
+</div>
+{% endblock %}

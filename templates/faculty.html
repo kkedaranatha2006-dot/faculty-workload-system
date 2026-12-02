@@ -1,0 +1,41 @@
+
+{% extends "base.html" %}
+{% block content %}
+<div class="page-heading"><div><h1>Faculty Management</h1><p>Add faculty and create their login accounts.</p></div></div>
+<details class="panel timetable-option">
+<summary>Add New Faculty</summary>
+<form method="POST" class="form-grid">
+  <div><label>Full Name</label><input name="name" required></div>
+  <div><label>Department</label><input name="department" value="Computer Science" required></div>
+  <div><label>Phone No</label><input type="tel" name="phone" placeholder="Enter phone number" maxlength="20" required></div>
+  <div><label>Designation</label><input name="designation" placeholder="Assistant Professor" required></div>
+  <div><label>Username</label><input name="username" required></div>
+  <div>
+    <label>Default Faculty Password</label>
+    <input type="text" value="faculty123" readonly>
+    <small>Default password for newly created faculty accounts.</small>
+</div>
+  <div class="form-actions"><button class="btn primary" type="submit">Add Faculty</button></div>
+</form>
+</details>
+<details class="panel timetable-option">
+<summary>Faculty List</summary>
+<div class="table-wrap"><table><thead><tr><th>Name</th><th>Department</th><th>Phone No</th><th>Designation</th><th>Username</th><th>Action</th></tr></thead>
+<tbody>
+{% for f in faculty %}
+<tr>
+  <td>{{ f.name }}</td><td>{{ f.department }}</td><td>{{ f.phone or '-' }}</td>
+  <td>{{ f.designation }}</td><td>{{ f.username or '-' }}</td>
+  <td>
+    <form method="POST" action="{{ url_for('delete_faculty', faculty_id=f.id) }}"
+          onsubmit="return confirm('Delete this faculty member and all associated records? This cannot be undone.');">
+      <button class="btn" type="submit" style="background:#b42332;color:#fff">Delete</button>
+    </form>
+  </td>
+</tr>
+{% else %}
+<tr><td colspan="6" class="empty">No faculty records.</td></tr>
+{% endfor %}
+</tbody></table></div>
+</details>
+{% endblock %}

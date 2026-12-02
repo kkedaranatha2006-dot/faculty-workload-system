@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-heading"><div><h1>Weekly Timetable</h1><p>{% if is_hod %}Add and manage faculty schedules.{% else %}Your assigned class schedule.{% endif %}</p></div></div>
+{% if is_hod %}<details class="panel timetable-option"><summary>Add Entry</summary><form method="POST" class="form-grid">
+<div class="wide"><label>Faculty</label><select name="faculty_id" required><option value="">Select faculty</option>{% for f in faculty %}<option value="{{ f.id }}">{{ f.name }} — {{ f.department }}</option>{% endfor %}</select></div>
+<div><label>Subject</label><input name="subject" required placeholder="e.g. DBMS"></div><div><label>Class / Section</label><input name="class_name" required placeholder="e.g. CSE-A"></div><div><label>Semester</label><input name="semester" required placeholder="e.g. IV"></div>
+<div><label>Day</label><select name="day" required><option value="">Choose day</option>{% for day in ['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'] %}<option>{{ day }}</option>{% endfor %}</select></div><div><label>Period</label><input name="period" required placeholder="e.g. 1"></div><div><label>Start Time</label><input name="start_time" type="time" required></div><div><label>End Time</label><input name="end_time" type="time" required></div><div><label>Room / Lab</label><input name="room" placeholder="e.g. Room 204"></div><div class="form-actions"><button class="btn primary" type="submit">Add Entry</button></div></form></details>{% endif %}
+{% if is_hod and not selected_faculty %}
+<details class="panel timetable-option"><summary>View Timetable</summary><div class="faculty-list">{% for f in faculty %}<a class="btn secondary" href="{{ url_for('timetable', faculty_id=f.id) }}">{{ loop.index }}. {{ f.name }}</a>{% else %}<p class="empty">No faculty members found.</p>{% endfor %}</div></details>
+{% else %}
+<div class="panel">
+  <div class="panel-heading">
+    <h2>{% if is_hod %}{{ selected_faculty.name }}'s Timetable{% else %}My Timetable{% endif %}</h2>
+    {% if is_hod %}<a class="btn secondary" href="{{ url_for('timetable') }}">All Faculty</a>{% endif %}
+  </div>
+  <div class="table-wrap"><table><thead><tr><th>Day</th><th>Period</th><th>Time</th><th>Subject</th><th>Class</th><th>Semester</th><th>Room</th>{% if is_hod %}<th>Action</th>{% endif %}</tr></thead><tbody>{% for t in entries %}<tr><td>{{ t.day }}</td><td>{{ t.period }}</td><td>{{ t.start_time }} - {{ t.end_time }}</td><td>{{ t.subject }}</td><td>{{ t.class_name }}</td><td>{{ t.semester }}</td><td>{{ t.room or '-' }}</td>{% if is_hod %}<td><form method="POST" action="{{ url_for('delete_timetable_entry', entry_id=t.id) }}" onsubmit="return confirm('Delete this timetable entry?');"><input type="hidden" name="faculty_id" value="{{ selected_faculty.id }}"><button class="btn" type="submit" style="background:#b42332;color:#fff">Delete</button></form></td>{% endif %}</tr>{% else %}<tr><td colspan="{% if is_hod %}8{% else %}7{% endif %}" class="empty">No timetable entries found.</td></tr>{% endfor %}</tbody></table></div>
+</div>
+{% endif %}
+{% endblock %}

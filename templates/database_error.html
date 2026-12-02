@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Service temporarily unavailable</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+  <div class="login-page">
+    <div class="login-card">
+      <h1>Service temporarily unavailable</h1>
+      <div class="flash error">
+        The application could not reach its database. Please try again later.
+      </div>
+      <p>If this continues, contact the application administrator.</p>
+      <div class="login-register-link">
+        <a href="{{ url_for('login') }}">Back to Login</a>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

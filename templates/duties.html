@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-heading"><div><h1>Department Duties</h1><p>Assign additional department responsibilities.</p></div></div>
+<details class="panel timetable-option">
+<summary>Assign Duty</summary>
+<form method="POST" class="form-grid">
+  <div class="wide"><label>Faculty</label><select name="faculty_id" required><option value="">Select faculty</option>{% for f in faculty %}<option value="{{ f.id }}">{{ f.name }}</option>{% endfor %}</select></div>
+  <div><label>Duty Name</label><input name="duty" placeholder="e.g. Lab Coordinator" required></div>
+  <div><label>Details</label><input name="details" placeholder="Optional description"></div>
+  <div class="form-actions"><button class="btn primary" type="submit">Assign Duty</button></div>
+</form>
+</details>
+{% if not selected_faculty %}
+<details class="panel timetable-option"><summary>Select a faculty member to view assigned duties</summary><div class="faculty-list">{% for f in faculty %}<a class="btn secondary" href="{{ url_for('duties', faculty_id=f.id) }}">{{ loop.index }}. {{ f.name }}</a>{% else %}<p class="empty">No faculty members found.</p>{% endfor %}</div></details>
+{% else %}
+<details class="panel timetable-option">
+  <summary>{{ selected_faculty.name }}'s Assigned Duties</summary>
+  <div class="panel-heading">
+    <a class="btn secondary" href="{{ url_for('duties') }}">All Faculty</a>
+  </div>
+  <div class="table-wrap"><table><thead><tr><th>Duty</th><th>Details</th><th>Action</th></tr></thead>
+  <tbody>{% for d in duties %}<tr><td>{{ d.duty }}</td><td>{{ d.details or '-' }}</td><td><form method="POST" action="{{ url_for('delete_duty', duty_id=d.id) }}" onsubmit="return confirm('Delete this assigned duty?');"><input type="hidden" name="faculty_id" value="{{ selected_faculty.id }}"><button class="btn" type="submit" style="background:#b42332;color:#fff">Delete</button></form></td></tr>{% else %}<tr><td colspan="3" class="empty">No duties assigned to this faculty member.</td></tr>{% endfor %}</tbody></table></div>
+</details>
+{% endif %}
+{% endblock %}

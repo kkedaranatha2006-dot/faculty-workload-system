@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-heading"><div><h1>Workload Assignment</h1><p>Assign subjects, classes and weekly teaching hours.</p></div></div>
+<details class="panel timetable-option">
+<summary>Assign New Workload</summary>
+<form method="POST" class="form-grid">
+  <div class="wide"><label>Faculty</label><select name="faculty_id" required><option value="">Select faculty</option>{% for f in faculty %}<option value="{{ f.id }}">{{ f.name }} — {{ f.department }}</option>{% endfor %}</select></div>
+  <div><label>Subject Name</label><input name="subject" placeholder="e.g. Data Structures" required></div>
+  <div><label>Class / Section</label><input name="class_name" placeholder="e.g. CSE-A" required></div>
+  <div><label>Semester</label><input name="semester" placeholder="e.g. III" required></div>
+  <div><label>Hours per Week</label><input type="number" name="hours" min="1" max="40" required></div>
+  <div class="form-actions"><button class="btn primary" type="submit">Assign Workload</button></div>
+</form>
+</details>
+{% if not selected_faculty %}
+<details class="panel timetable-option"><summary>Select a faculty member to view their workload</summary><div class="faculty-list">{% for f in faculty %}<a class="btn secondary" href="{{ url_for('workload', faculty_id=f.id) }}">{{ loop.index }}. {{ f.name }}</a>{% else %}<p class="empty">No faculty members found.</p>{% endfor %}</div></details>
+{% else %}
+<details class="panel timetable-option">
+  <summary>{{ selected_faculty.name }}'s Workload Assignments</summary>
+  <div class="panel-heading">
+    <a class="btn secondary" href="{{ url_for('workload') }}">All Faculty</a>
+  </div>
+  <div class="table-wrap"><table><thead><tr><th>Subject</th><th>Class</th><th>Semester</th><th>Hours/Week</th><th>Action</th></tr></thead>
+  <tbody>{% for a in assignments %}<tr><td>{{ a.subject }}</td><td>{{ a.class_name }}</td><td>{{ a.semester }}</td><td>{{ a.hours }}</td><td><form method="POST" action="{{ url_for('delete_workload_assignment', assignment_id=a.id) }}" onsubmit="return confirm('Delete this workload assignment?');"><input type="hidden" name="faculty_id" value="{{ selected_faculty.id }}"><button class="btn" type="submit" style="background:#b42332;color:#fff">Delete</button></form></td></tr>{% else %}<tr><td colspan="5" class="empty">No workload assignments for this faculty member.</td></tr>{% endfor %}</tbody></table></div>
+</details>
+{% endif %}
+{% endblock %}
